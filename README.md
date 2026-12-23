@@ -4,18 +4,19 @@
 
 <h1 align="center">NoctNode JupyterLab GPU</h1>
 
-<p align="center">Run PyTorch experiments in a browser notebook, measure GPU memory and plot results without downloading a model.</p>
+<p align="center">Run PyTorch experiments in a browser notebook, inspect GPU memory, and plot results with no model download required for the starter check.</p>
 
 | Environment | Details |
 | --- | --- |
-| Version | `4.7.0-py312-cuda13.2-r1` |
+| Version | `4.7.0-py312-cuda13.2-r2` |
 | Platform | Ubuntu 24.04 · x86-64 · GPU |
-| GPU runtime | CUDA 13.2 · NVIDIA R595+ |
+| CUDA Toolkit | Full CUDA Toolkit 13.2.1 (`nvcc` in `/usr/local/cuda/bin`) · NVIDIA R595+ |
 | Notebook | JupyterLab 4.7.0 · Python 3.12 |
-| Runtime | PyTorch 2.15.0 · torchvision 0.29.2 |
-| Data | pandas 3.1.2 · Matplotlib 3.11.2 |
+| Frameworks | PyTorch 2.15.0 · torchvision 0.29.2 · pandas 3.1.2 · Matplotlib 3.11.2 |
 
-Choose a **GPU** plan. Under **Preinstalled environment**, select **JupyterLab GPU** and check the version above. Open the web terminal or connect over SSH when the instance is running.
+Includes the **full CUDA Toolkit and `nvcc`**, GCC/G++, and standard shell utilities (`git`, `curl`, `wget`, `tmux`, `vim`, `nano`, `jq`, `htop`, `nvtop`). Bring your own datasets and model weights.
+
+Choose a **GPU** plan. Under **Preinstalled environment**, select **JupyterLab GPU** and check the version shown above. Once the instance is running, open the web terminal or connect over SSH.
 
 ## Start JupyterLab
 
@@ -24,15 +25,15 @@ cd /home/work
 jupyter lab --no-browser --ip=127.0.0.1 --port=8888
 ```
 
-## Open the app on your computer
+## Open the page from your computer
 
-Keep the service running. In a separate **local** terminal, copy the SSH command from the instance details and insert `-N -L 127.0.0.1:8888:127.0.0.1:8888` immediately after `ssh`. Keep the original login, host and SSH port. Leave that terminal open and visit `127.0.0.1:8888` in your browser.
+Keep the server running. Open a new terminal on **your own computer**, copy the instance's SSH command, insert `-N -L 127.0.0.1:8888:127.0.0.1:8888` after `ssh`, and keep the user, host, and port unchanged. Leave that terminal open and visit `127.0.0.1:8888`.
 
-Use the token from the startup output to sign in. Keep it private. Open **Notebook → Python 3** from the launcher.
+Paste the token printed at startup (do not share it) and choose **Notebook → Python 3**.
 
-## Compute on the GPU, then plot the result
+## Compute on the GPU and plot the result
 
-Paste this into a cell and press **Shift + Enter**. The data stays on the GPU until it is copied to the CPU for plotting.
+Paste the code below into a cell and press **Shift + Enter**. It computes a sine wave on the GPU and copies the result to the CPU for plotting.
 
 ```python
 import torch
@@ -48,12 +49,14 @@ plt.savefig("/home/work/sine.png")
 plt.show()
 ```
 
-Look for the GPU name, `cuda:0`, allocated bytes and a sine wave. Save the notebook next to `sine.png` on the data disk.
+Expect the GPU name, `cuda:0`, allocated memory bytes, and a sine plot saved as `/home/work/sine.png`.
 
 ## Troubleshooting
 
-**No GPU in the notebook?** Select the included Python 3 kernel. Run `torch.cuda.device_count()` to check how many GPUs it sees.
+**GPU not visible inside the notebook?** Switch to the default Python 3 kernel and run `torch.cuda.device_count()`.
 
-**Forgot the sign-in token?** In another instance terminal, run `jupyter server list`. To release tensors kept by the notebook, save your work and restart its kernel.
+**Need extra Python libraries?** System Python keeps `externally-managed-environment` protection. Create a virtual environment in `/home/work` with `python -m venv --system-site-packages .venv && source .venv/bin/activate`, install packages with `python -m pip install`, and register it with `python -m ipykernel install --user --name project` if you want it as a notebook kernel.
 
-> Keep your files in `/home/work` and back them up outside the instance before destroying it. Closing a terminal does not stop billing for a running instance.
+**Lost the login token or need to free VRAM?** Run `jupyter server list` in another terminal to view the token. Save your notebook and restart the kernel to release GPU memory.
+
+> Save your work in `/home/work` and back it up outside the instance before destroying it. Closing the terminal leaves the instance running and billable.
